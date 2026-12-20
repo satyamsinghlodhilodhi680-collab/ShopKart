@@ -103,15 +103,16 @@ function setAuthCookie(res, user) {
 }
 
 function getAuthCookieOptions() {
-  const sameSite =
-    process.env.COOKIE_SAME_SITE ||
-    (process.env.NODE_ENV === "production" ? "none" : "lax");
+  const isProduction = process.env.NODE_ENV === "production";
+  const sameSite = isProduction
+    ? "none"
+    : process.env.COOKIE_SAME_SITE || "lax";
   if (!["strict", "lax", "none"].includes(sameSite)) {
     throw new Error("COOKIE_SAME_SITE must be strict, lax, or none.");
   }
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production" || sameSite === "none",
+    secure: isProduction || sameSite === "none",
     sameSite,
     path: "/",
   };

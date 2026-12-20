@@ -436,6 +436,43 @@ test("login issues an HTTP-only cookie and signs no trusted role claim", async (
   assert.equal(tokenPayload.role, undefined);
 });
 
+test("production login cookie is cross-site compatible despite a lax override", async () => {
+  process.env.JWT_SECRET = "test-production-jwt-secret";
+  process.env.NODE_ENV = "production";
+  process.env.COOKIE_SAME_SITE = "lax";
+  const user = {
+    _id: "507f1f77bcf86cd799439011",
+    name: "Customer",
+    email: "customer@example.test",
+    password: "hashed-password",
+    role: "customer",
+    isActive: true,
+    comparePassword: async () => true,
+  };
+  User.findOne = () => ({
+    select: async () => user,
+  });
+  const response = createResponse();
+
+  await loginUser(
+    { body: { email: user.email, password: "correct-password" } },
+    response,
+    (error) => {
+      throw error;
+    }
+  );
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.cookieValue.name, "token");
+  assert.deepEqual(response.cookieOptions, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+    path: "/",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+});
+
 test("disabled accounts cannot log in and malformed credentials are rejected", async () => {
   let queried = false;
   User.findOne = () => {
@@ -489,7 +526,7 @@ test("get-me serializes the authenticated database user and logout clears matchi
   assert.equal(meResponse.body.user.password, undefined);
 
   process.env.NODE_ENV = "production";
-  delete process.env.COOKIE_SAME_SITE;
+  process.env.COOKIE_SAME_SITE = "lax";
   const logoutResponse = createResponse();
   logoutUser({}, logoutResponse);
   assert.equal(logoutResponse.clearedCookie.name, "token");
