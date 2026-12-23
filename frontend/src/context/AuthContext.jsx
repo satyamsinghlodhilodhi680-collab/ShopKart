@@ -61,14 +61,22 @@ export function AuthProvider({ children }) {
 
   const loginWithFirebase = async (idToken) => {
     const response = await api.post("/auth/firebase/google", { idToken });
-    const authenticatedUser = response.data?.user;
+    let sessionResponse;
+    try {
+      sessionResponse = await api.get("/auth/me");
+    } catch (error) {
+      setUser(null);
+      setAuthError("");
+      throw error;
+    }
+    const authenticatedUser = sessionResponse.data?.user;
     if (!authenticatedUser?.role) {
       throw new Error("The authenticated account role could not be verified.");
     }
 
     setUser(authenticatedUser);
     setAuthError("");
-    return response.data;
+    return { ...response.data, user: authenticatedUser };
   };
 
   const register = async (userData) => {

@@ -144,3 +144,47 @@ test("role middleware uses the role resolved by auth middleware", () => {
   );
   assert.equal(nextCalled, true);
 });
+
+test("seller role middleware requires an approved application", () => {
+  for (const status of ["pending", "rejected", "none"]) {
+    const response = createResponse();
+    let nextCalled = false;
+
+    authorizeRoles("seller")(
+      {
+        userRole: "seller",
+        authUser: { sellerApplication: { status } },
+      },
+      response,
+      () => {
+        nextCalled = true;
+      }
+    );
+
+    assert.equal(response.statusCode, 403, `${status} sellers must be denied`);
+    assert.equal(nextCalled, false);
+  }
+
+  let approvedSellerAllowed = false;
+  authorizeRoles("seller")(
+    {
+      userRole: "seller",
+      authUser: { sellerApplication: { status: "approved" } },
+    },
+    createResponse(),
+    () => {
+      approvedSellerAllowed = true;
+    }
+  );
+  assert.equal(approvedSellerAllowed, true);
+
+  let adminAllowed = false;
+  authorizeRoles("admin")(
+    { userRole: "admin", authUser: { role: "admin" } },
+    createResponse(),
+    () => {
+      adminAllowed = true;
+    }
+  );
+  assert.equal(adminAllowed, true);
+});

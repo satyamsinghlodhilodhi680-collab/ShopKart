@@ -9,6 +9,7 @@ const productRoutes = require("../routes/productRoutes");
 const orderRoutes = require("../routes/orderRoutes");
 const adminRoutes = require("../routes/adminRoutes");
 const reviewRoutes = require("../routes/reviewRoutes");
+const sellerCopilotRoutes = require("../routes/sellerCopilotRoutes");
 const { csrfProtection } = require("../middleware/csrfMiddleware");
 
 const originalFindById = User.findById;
@@ -41,13 +42,22 @@ test("direct API role boundaries, logout cookie clearing, and unauthenticated re
   process.env.COOKIE_SAME_SITE = "lax";
 
   const users = new Map([
-    ["507f1f77bcf86cd799439011", "customer"],
-    ["507f1f77bcf86cd799439012", "seller"],
-    ["507f1f77bcf86cd799439013", "admin"],
+    ["507f1f77bcf86cd799439011", { role: "customer", status: "none" }],
+    ["507f1f77bcf86cd799439012", { role: "seller", status: "approved" }],
+    ["507f1f77bcf86cd799439013", { role: "admin", status: "none" }],
+    ["507f1f77bcf86cd799439014", { role: "customer", status: "pending" }],
+    ["507f1f77bcf86cd799439015", { role: "customer", status: "rejected" }],
   ]);
   User.findById = async (id) => {
-    const role = users.get(String(id));
-    return role ? { _id: id, role, isActive: true } : null;
+    const user = users.get(String(id));
+    return user
+      ? {
+          _id: id,
+          role: user.role,
+          sellerApplication: { status: user.status },
+          isActive: true,
+        }
+      : null;
   };
 
   const app = express();
@@ -59,6 +69,7 @@ test("direct API role boundaries, logout cookie clearing, and unauthenticated re
   app.use("/api/orders", orderRoutes);
   app.use("/api/admin", adminRoutes);
   app.use("/api/reviews", reviewRoutes);
+  app.use("/api/seller/copilot", sellerCopilotRoutes);
 
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve, reject) => {
@@ -71,6 +82,8 @@ test("direct API role boundaries, logout cookie clearing, and unauthenticated re
     const customerToken = createToken("507f1f77bcf86cd799439011");
     const sellerToken = createToken("507f1f77bcf86cd799439012");
     const adminToken = createToken("507f1f77bcf86cd799439013");
+    const pendingToken = createToken("507f1f77bcf86cd799439014");
+    const rejectedToken = createToken("507f1f77bcf86cd799439015");
     const getWithToken = (path, token) =>
       fetch(`${baseUrl}${path}`, {
         headers: token ? { Cookie: `token=${token}` } : {},
@@ -166,6 +179,35 @@ test("direct API role boundaries, logout cookie clearing, and unauthenticated re
       (await getWithToken("/products/my-products", customerToken)).status,
       403
     );
+    for (const token of [pendingToken, rejectedToken, customerToken, adminToken]) {
+      assert.equal((await getWithToken("/products/my-products", token)).status, 403);
+      assert.equal((await getWithToken("/seller/copilot", token)).status, 403);
+      assert.equal((await getWithToken("/orders/seller/orders", token)).status, 403);
+      assert.equal(
+        (
+          await fetch(`${baseUrl}/products`, {
+            method: "POST",
+            headers: {
+              Cookie: `token=${token}`,
+              Origin: "http://localhost:5173",
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({}),
+          })
+        ).status,
+        403
+      );
+    }
+    const approvedSellerProductAttempt = await fetch(`${baseUrl}/products`, {
+      method: "POST",
+      headers: {
+        Cookie: `token=${sellerToken}`,
+        Origin: "http://localhost:5173",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
+    assert.equal(approvedSellerProductAttempt.status, 400);
     assert.equal((await getWithToken("/orders", sellerToken)).status, 403);
     assert.equal(
       (await getWithToken("/orders/seller/orders", customerToken)).status,

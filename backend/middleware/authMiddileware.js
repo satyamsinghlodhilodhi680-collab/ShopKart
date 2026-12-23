@@ -62,7 +62,12 @@ const authMiddleware = async (req, res, next) => {
 
 const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
-    if (!allowedRoles.includes(req.userRole)) {
+    const hasAllowedRole = allowedRoles.includes(req.userRole);
+    const isApprovedSeller =
+      req.userRole !== "seller" ||
+      req.authUser?.sellerApplication?.status === "approved";
+
+    if (!hasAllowedRole || !isApprovedSeller) {
       return res.status(403).json({
         success: false,
         message: "Access denied. You are not authorized.",

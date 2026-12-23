@@ -291,3 +291,9 @@
 - **Origin handling:** The existing frontend at `localhost:5173` is the configured CORS origin. A temporary dev server selected port 5174 because 5173 was already occupied; the exact-origin CORS policy rejected 5174 as intended. No wildcard or extra origin was added.
 - No deployment, commit, or push was performed. The backend remains running locally on port 3000.
 
+## Current update — seller authorization and session restoration hardening (2026-12-23)
+
+- **Implemented:** Seller APIs now require both the current database role and an approved seller application. Rejected or pending applications remain customer accounts and cannot enter the seller workspace or invoke seller product, order, or copilot routes.
+- **Frontend:** Seller navigation and protected role routing also require `sellerApplicationStatus === "approved"`. Firebase and email/password login now refresh `/api/auth/me` after the authentication cookie is set so the React session receives the verified database role and seller application status.
+- **Validation:** `backend`: `npm.cmd test` passed 110/110. `frontend`: `npm.cmd run lint` passed; `npm.cmd run build` passed with the existing non-blocking 728.92 KB minified-chunk warning.
+

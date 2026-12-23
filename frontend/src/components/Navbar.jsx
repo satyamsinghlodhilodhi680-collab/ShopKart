@@ -96,7 +96,8 @@ export default function Navbar() {
     }`;
   const selectedCategory = new URLSearchParams(location.search).get("category");
   const customer = user?.role === "customer";
-  const seller = user?.role === "seller";
+  const seller =
+    user?.role === "seller" && user?.sellerApplicationStatus === "approved";
   const admin = user?.role === "admin";
 
   const closeMobileMenu = () => setMobileMenuOpen(false);

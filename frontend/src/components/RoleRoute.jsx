@@ -42,8 +42,16 @@ export default function RoleRoute({ allowedRoles }) {
     return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (!allowedRoles.includes(user.role)) {
-    return <Navigate to={roleHomes[user.role] || "/"} replace />;
+  const hasAllowedRole =
+    allowedRoles.includes(user.role) &&
+    (user.role !== "seller" || user.sellerApplicationStatus === "approved");
+
+  if (!hasAllowedRole) {
+    const destination =
+      user.role === "seller" && user.sellerApplicationStatus !== "approved"
+        ? "/"
+        : roleHomes[user.role] || "/";
+    return <Navigate to={destination} replace />;
   }
 
   return <Outlet />;
