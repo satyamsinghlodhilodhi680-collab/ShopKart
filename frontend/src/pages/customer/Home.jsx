@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
+  ChevronLeft,
+  ChevronRight,
   Dumbbell,
   Headphones,
   House,
@@ -17,6 +19,7 @@ import {
 import api from "../../api/axios";
 import ProductCard, { ProductCardSkeleton } from "../../components/ProductCard.jsx";
 import ProductSearchBox from "../../components/ProductSearchBox.jsx";
+import RecentlyViewedProducts from "../../components/RecentlyViewedProducts.jsx";
 import { useCart } from "../../hooks/useCart.js";
 import { useAuth } from "../../hooks/useAuth.js";
 import { useWishlist } from "../../hooks/useWishlist.js";
@@ -46,6 +49,7 @@ export default function Home() {
   const { user } = useAuth();
   const { error: wishlistError, isWishlisted, toggleWishlist } = useWishlist();
   const [search, setSearch] = useState("");
+  const [heroIndex, setHeroIndex] = useState(0);
   const [categories, setCategories] = useState([]);
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [popularProducts, setPopularProducts] = useState([]);
@@ -98,7 +102,9 @@ export default function Home() {
     };
   }, []);
 
-  const heroProduct = popularProducts[0] || featuredProducts[0];
+  const heroSlides = featuredProducts.length ? featuredProducts : popularProducts;
+  const heroProduct =
+    heroSlides[heroIndex % Math.max(heroSlides.length, 1)];
   const heroImage = heroProduct?.image;
 
   function submitSearch(event) {
@@ -160,8 +166,49 @@ export default function Home() {
             <div className="absolute inset-8 rounded-[2rem] bg-shop-orange/20 blur-3xl" />
             <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/5 p-3 shadow-2xl backdrop-blur-sm">
               <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-slate-100 to-slate-300">
+                {heroSlides.length > 1 && (
+                  <div
+                    className="absolute inset-x-4 top-4 z-10 flex items-center justify-between"
+                    role="group"
+                    aria-label="Featured product slider controls"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIndex(
+                          (current) =>
+                            (current + heroSlides.length - 1) % heroSlides.length
+                        )
+                      }
+                      aria-label="Show previous featured product"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/95 text-shop-navy shadow-sm transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shop-orange"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
+                    <span
+                      aria-live="polite"
+                      className="rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-shop-navy shadow-sm"
+                    >
+                      Live catalog · {heroIndex % heroSlides.length + 1} of{" "}
+                      {heroSlides.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIndex(
+                          (current) => (current + 1) % heroSlides.length
+                        )
+                      }
+                      aria-label="Show next featured product"
+                      className="flex h-11 w-11 items-center justify-center rounded-full border border-white/80 bg-white/95 text-shop-navy shadow-sm transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shop-orange"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  </div>
+                )}
                 {heroImage ? (
                   <img
+                    key={heroProduct?._id || heroImage}
                     src={heroImage}
                     alt={heroProduct?.name || "Featured ShopKart product"}
                     fetchPriority="high"
@@ -303,6 +350,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <RecentlyViewedProducts />
 
       <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-6 lg:px-8">
         <div data-gsap-reveal className="overflow-hidden rounded-[2rem] bg-[#edf1f5]">

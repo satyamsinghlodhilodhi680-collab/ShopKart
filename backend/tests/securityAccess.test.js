@@ -130,6 +130,7 @@ test("direct API role boundaries, logout cookie clearing, and unauthenticated re
       401
     );
     assert.equal((await getWithToken("/admin/users", sellerToken)).status, 403);
+    assert.equal((await getWithToken("/seller/copilot")).status, 401);
     assert.equal((await getWithToken("/admin/payments", customerToken)).status, 403);
     assert.equal((await getWithToken("/admin/payments", sellerToken)).status, 403);
     assert.equal((await getWithToken("/admin/payments")).status, 401);

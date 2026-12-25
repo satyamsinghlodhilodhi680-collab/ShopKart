@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import ProductCard, { ProductCardSkeleton } from "../../components/ProductCard.jsx";
+import RecentlyViewedProducts from "../../components/RecentlyViewedProducts.jsx";
 import ProductSearchBox from "../../components/ProductSearchBox.jsx";
 import api from "../../api/axios";
 import { useCart } from "../../hooks/useCart.js";
@@ -195,6 +196,7 @@ export default function Products() {
       "price-low": "price-asc",
       "price-high": "price-desc",
       popular: "popular",
+      rating: "rating",
     };
     const maxPriceValue = query.get("maxPrice");
     const minPriceValue = query.get("minPrice");
@@ -857,6 +859,7 @@ export default function Products() {
                 <option value="featured">Featured</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
+                <option value="rating">Top rated</option>
                 <option value="popular">Most popular</option>
               </select>
             </label>
@@ -1087,6 +1090,7 @@ export default function Products() {
               </button>
             </nav>
           )}
+          <RecentlyViewedProducts className="mt-12" />
         </section>
       </div>
     </div>

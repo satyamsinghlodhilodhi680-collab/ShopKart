@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import api from "../../api/axios";
 import AnimatedStat from "../../components/AnimatedStat.jsx";
+import SalesChart from "../../components/SalesChart.jsx";
+import { getDefaultDateRange } from "../../utils/dateRange.js";
+import { downloadSalesCsv } from "../../utils/downloadSalesCsv.js";
 
 function formatCurrency(value) {
   return `₹${Number(value || 0).toLocaleString("en-IN")}`;
@@ -17,6 +20,9 @@ function formatCurrency(value) {
 
 export default function SellerDashboard() {
   const [analytics, setAnalytics] = useState(null);
+  const [dateRange, setDateRange] = useState(getDefaultDateRange);
+  const [dateDraft, setDateDraft] = useState(dateRange);
+  const [rangeError, setRangeError] = useState("");
   const [insights, setInsights] = useState([]);
   const [pricingSuggestions, setPricingSuggestions] = useState([]);
   const [descriptionSuggestions, setDescriptionSuggestions] = useState({});
@@ -30,7 +36,9 @@ export default function SellerDashboard() {
     setError("");
     setLoading(true);
     try {
-      const response = await api.get("/seller/copilot");
+      const response = await api.get("/seller/copilot", {
+        params: dateRange,
+      });
       if (!response.data.success) {
         throw new Error(response.data.message || "Unable to load seller analytics.");
       }
@@ -44,7 +52,7 @@ export default function SellerDashboard() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [dateRange]);
 
   useEffect(() => {
     Promise.resolve().then(loadAnalytics);
@@ -88,6 +96,16 @@ export default function SellerDashboard() {
     }
   }
 
+  function applyDateRange(event) {
+    event.preventDefault();
+    if (!dateDraft.from || !dateDraft.to || dateDraft.from > dateDraft.to) {
+      setRangeError("Choose a valid start and end date.");
+      return;
+    }
+    setRangeError("");
+    setDateRange({ ...dateDraft });
+  }
+
   if (loading) {
     return (
       <main className="flex min-h-64 items-center justify-center gap-3 text-slate-600">
@@ -115,8 +133,7 @@ export default function SellerDashboard() {
     );
   }
 
-  const current = analytics.current30Days;
-  const previous = analytics.previous30Days;
+  const selectedRange = analytics.selectedRange;
 
   return (
     <main className="min-h-screen bg-shop-canvas p-4 sm:p-6 lg:p-8">
@@ -152,7 +169,7 @@ export default function SellerDashboard() {
           </div>
           <button
             type="button"
-            onClick={loadAnalytics}
+            onClick={() => setDateRange((current) => ({ ...current }))}
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-slate-700"
           >
             <RefreshCw className="h-4 w-4" />
@@ -162,10 +179,15 @@ export default function SellerDashboard() {
 
         <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Sales summary">
           {[
-            [analytics.cappedProductInventory ? "Products analyzed · max 200" : "Products", analytics.products.length],
-            ["Ordered units · last 30 days", current.orderedUnits],
-            ["Placed order value · last 30 days", formatCurrency(current.placedOrderValue)],
-            ["Previous 30-day placed order value", formatCurrency(previous.placedOrderValue)],
+            [
+              analytics.cappedProductInventory
+                ? `Products · ${analytics.products.length} analyzed`
+                : "Products",
+              analytics.totalProducts,
+            ],
+            ["Orders · selected range", selectedRange?.orders ?? 0],
+            ["Ordered units · selected range", selectedRange?.orderedUnits ?? 0],
+            ["Eligible order value · selected range", formatCurrency(selectedRange?.placedOrderValue)],
           ].map(([label, value]) => (
             <article data-gsap-item key={label} className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm">
               <p className="text-sm font-medium text-slate-500">{label}</p>
@@ -177,10 +199,85 @@ export default function SellerDashboard() {
           ))}
         </section>
         <p className="mt-3 text-xs text-slate-500">
-          {analytics.period}. Placed order value is not settlement or profit; online unpaid and failed orders are excluded.
+          Reports use UTC calendar days. COD orders and paid online orders are counted; unpaid/failed online orders and cancelled lines are excluded. Order value is not settlement or profit.
           {analytics.cappedProductInventory ? " Product analysis is capped at the 200 most recently created listings." : ""}
-          {analytics.cappedOrderHistory ? " Analysis is capped at the most recent 1,000 order records." : ""}
+          {" Product performance and AI trends use complete rolling order aggregates."}
         </p>
+
+        <section className="mt-7 rounded-2xl border border-shop-line bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-lg font-bold text-slate-900">Sales report</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Filter seller-owned order lines and export complete aggregated daily totals as CSV. Product analysis is limited to the 200 most recently created listings when the seller has more.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                downloadSalesCsv(
+                  selectedRange?.dailySales || [],
+                  `shopkart-seller-sales-${dateRange.from}-to-${dateRange.to}.csv`
+                )
+              }
+              disabled={!selectedRange?.dailySales?.length}
+              className="rounded-lg border border-shop-line px-4 py-2 text-sm font-semibold text-shop-navy disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Download CSV
+            </button>
+          </div>
+          <form
+            onSubmit={applyDateRange}
+            className="mt-4 flex flex-wrap items-end gap-3"
+          >
+            <label className="text-sm font-semibold text-slate-700">
+              From (UTC)
+              <input
+                type="date"
+                required
+                max={dateDraft.to}
+                value={dateDraft.from}
+                onChange={(event) =>
+                  setDateDraft((current) => ({
+                    ...current,
+                    from: event.target.value,
+                  }))
+                }
+                className="mt-1 block rounded-lg border border-slate-300 px-3 py-2"
+              />
+            </label>
+            <label className="text-sm font-semibold text-slate-700">
+              To (UTC)
+              <input
+                type="date"
+                required
+                min={dateDraft.from}
+                value={dateDraft.to}
+                onChange={(event) =>
+                  setDateDraft((current) => ({
+                    ...current,
+                    to: event.target.value,
+                  }))
+                }
+                className="mt-1 block rounded-lg border border-slate-300 px-3 py-2"
+              />
+            </label>
+            <button
+              type="submit"
+              className="min-h-10 rounded-lg bg-shop-navy px-4 py-2 text-sm font-semibold text-white"
+            >
+              Apply range
+            </button>
+          </form>
+          {rangeError && (
+            <p role="alert" className="mt-3 text-sm text-red-700">
+              {rangeError}
+            </p>
+          )}
+          <div className="mt-5">
+            <SalesChart dailySales={selectedRange?.dailySales} />
+          </div>
+        </section>
 
         <section className="mt-7 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">

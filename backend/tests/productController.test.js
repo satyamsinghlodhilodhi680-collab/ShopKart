@@ -5,6 +5,7 @@ const Order = require("../models/order");
 const {
   getAllActiveProducts,
   getRelatedProducts,
+  getRecentlyViewedProducts,
   compareActiveProducts,
   explainActiveProductComparison,
 } = require("../controllers/productController");
@@ -153,10 +154,116 @@ test("catalog endpoint applies validated filters, sorting, and pagination", asyn
     assert.equal(response.body.popularityAvailable, true);
     assert.deepEqual(response.body.pagination, { page: 2, limit: 5, pages: 1 });
     assert.ok(pipeline.some((stage) => stage.$match?.orderStatus));
+    assert.ok(pipeline[0].$match.$or.some((condition) => condition.paymentStatus === "paid"));
+    assert.ok(pipeline[0].$match.orderStatus.$nin.includes("awaiting_payment"));
     const lookup = pipeline.find((stage) => stage.$lookup)?.$lookup;
     assert.equal(lookup.from, Product.collection.name);
     assert.ok(lookup.pipeline.some((stage) => stage.$match?.category === "Electronics"));
     assert.ok(lookup.pipeline.some((stage) => stage.$match?.stock));
+  });
+
+  test("catalog rating sort uses persisted verified rating aggregates", async () => {
+    let actualSort;
+    Product.find = () => ({
+      populate() {
+        return this;
+      },
+      sort(sort) {
+        actualSort = sort;
+        return this;
+      },
+      skip() {
+        return this;
+      },
+      limit() {
+        return Promise.resolve([]);
+      },
+    });
+    Product.countDocuments = async () => 0;
+    const response = createResponse();
+
+    await getAllActiveProducts(
+      { query: { sort: "rating" } },
+      response,
+      (error) => {
+        throw error;
+      }
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(actualSort, {
+      averageRating: -1,
+      numReviews: -1,
+      createdAt: -1,
+    });
+  });
+
+  test("recently viewed lookup validates IDs and returns active products in viewed order", async () => {
+    const firstId = "507f1f77bcf86cd799439011";
+    const secondId = "507f1f77bcf86cd799439012";
+    let actualFilter;
+    let selection;
+    Product.find = (filter) => {
+      actualFilter = filter;
+      return {
+        select(fields) {
+          selection = fields;
+          return Promise.resolve([{ _id: secondId }, { _id: firstId }]);
+        },
+      };
+    };
+    const response = createResponse();
+
+    await getRecentlyViewedProducts(
+      { query: { ids: `${firstId},${secondId}` } },
+      response,
+      (error) => {
+        throw error;
+      }
+    );
+
+    assert.equal(response.statusCode, 200);
+    assert.deepEqual(actualFilter, {
+      _id: { $in: [firstId, secondId] },
+      isActive: true,
+    });
+    assert.match(selection, /averageRating/);
+    assert.deepEqual(
+      response.body.products.map((product) => product._id),
+      [firstId, secondId]
+    );
+  });
+
+  test("recently viewed lookup rejects malformed and oversized ID lists", async () => {
+    const response = createResponse();
+    let queryCount = 0;
+    Product.find = () => {
+      queryCount += 1;
+      return Promise.resolve([]);
+    };
+
+    await getRecentlyViewedProducts(
+      { query: { ids: "not-a-product-id" } },
+      response,
+      (error) => {
+        throw error;
+      }
+    );
+
+    assert.equal(response.statusCode, 400);
+    assert.equal(queryCount, 0);
+
+    const validId = "507f1f77bcf86cd799439011";
+    await getRecentlyViewedProducts(
+      { query: { ids: Array(9).fill(validId).join(",") } },
+      response,
+      (error) => {
+        throw error;
+      }
+    );
+
+    assert.equal(response.statusCode, 400);
+    assert.equal(queryCount, 0);
   });
 
   test("catalog validates rating filters and rejects an invalid range", async () => {

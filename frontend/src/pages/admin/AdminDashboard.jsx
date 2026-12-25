@@ -1,9 +1,12 @@
 ﻿
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/axios";
 import { Boxes, ListOrdered, Store, UsersRound } from "lucide-react";
 import AnimatedStat from "../../components/AnimatedStat.jsx";
+import SalesChart from "../../components/SalesChart.jsx";
+import { getDefaultDateRange } from "../../utils/dateRange.js";
+import { downloadSalesCsv } from "../../utils/downloadSalesCsv.js";
 
 const stats = [
   {
@@ -31,9 +34,9 @@ const stats = [
     color: "bg-orange-50 text-shop-orange",
   },
   {
-    title: "Total Orders",
+    title: "All-time orders",
     key: "totalOrders",
-    value: "Manage orders",
+    value: "Manage all order records",
     icon: ListOrdered,
     link: "/admin/orders",
     color: "bg-orange-50 text-shop-orange",
@@ -41,31 +44,47 @@ const stats = [
 ];
 
 export default function AdminDashboard() {
+  const [dateRange, setDateRange] = useState(getDefaultDateRange);
+  const [dateDraft, setDateDraft] = useState(dateRange);
+  const [rangeError, setRangeError] = useState("");
   const [statsData, setStatsData] = useState({
     totalUsers: 0,
     totalSellers: 0,
     totalProducts: null,
     totalOrders: 0,
+    eligibleOrders: 0,
+    analytics: null,
+    inventory: null,
   });
 
   const [statsError, setStatsError] = useState("");
 
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const response = await api.get("/admin/stats");
-        setStatsData(response.data.stats);
-        setStatsError("");
-      } catch (error) {
-        setStatsError(
-          error.response?.data?.message ||
-            "Failed to load statistics"
-        );
-      }
-    };
+  const fetchStats = useCallback(async () => {
+    try {
+      const response = await api.get("/admin/stats", { params: dateRange });
+      setStatsData(response.data.stats);
+      setStatsError("");
+    } catch (error) {
+      setStatsError(
+        error.response?.data?.message ||
+          "Failed to load statistics"
+      );
+    }
+  }, [dateRange]);
 
-    fetchStats();
-  }, []);
+  useEffect(() => {
+    Promise.resolve().then(fetchStats);
+  }, [fetchStats]);
+
+  function applyDateRange(event) {
+    event.preventDefault();
+    if (!dateDraft.from || !dateDraft.to || dateDraft.from > dateDraft.to) {
+      setRangeError("Choose a valid start and end date.");
+      return;
+    }
+    setRangeError("");
+    setDateRange({ ...dateDraft });
+  }
 
   return (
     <main className="min-h-screen bg-shop-canvas px-4 py-8 sm:px-8">
@@ -128,6 +147,115 @@ export default function AdminDashboard() {
             );
           })}
         </div>
+
+        <section className="mt-8 rounded-2xl border border-shop-line bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-bold text-slate-900">
+                Platform sales and inventory
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Sales use real eligible order lines; online orders count only after payment verification.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                downloadSalesCsv(
+                  statsData.analytics?.dailySales || [],
+                  `shopkart-platform-sales-${dateRange.from}-to-${dateRange.to}.csv`
+                )
+              }
+              disabled={!statsData.analytics?.dailySales?.length}
+              className="rounded-lg border border-shop-line px-4 py-2 text-sm font-semibold text-shop-navy disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Download CSV
+            </button>
+          </div>
+
+          <form
+            onSubmit={applyDateRange}
+            className="mt-4 flex flex-wrap items-end gap-3"
+          >
+            <label className="text-sm font-semibold text-slate-700">
+              From (UTC)
+              <input
+                type="date"
+                required
+                max={dateDraft.to}
+                value={dateDraft.from}
+                onChange={(event) =>
+                  setDateDraft((current) => ({
+                    ...current,
+                    from: event.target.value,
+                  }))
+                }
+                className="mt-1 block rounded-lg border border-slate-300 px-3 py-2"
+              />
+            </label>
+            <label className="text-sm font-semibold text-slate-700">
+              To (UTC)
+              <input
+                type="date"
+                required
+                min={dateDraft.from}
+                value={dateDraft.to}
+                onChange={(event) =>
+                  setDateDraft((current) => ({
+                    ...current,
+                    to: event.target.value,
+                  }))
+                }
+                className="mt-1 block rounded-lg border border-slate-300 px-3 py-2"
+              />
+            </label>
+            <button
+              type="submit"
+              className="min-h-10 rounded-lg bg-shop-navy px-4 py-2 text-sm font-semibold text-white"
+            >
+              Apply range
+            </button>
+          </form>
+          {rangeError && (
+            <p role="alert" className="mt-3 text-sm text-red-700">
+              {rangeError}
+            </p>
+          )}
+
+          {statsData.analytics && (
+            <>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                {[
+                  ["Order value", `₹${Number(statsData.analytics.placedOrderValue || 0).toLocaleString("en-IN")}`],
+                  ["Eligible orders · selected range", statsData.eligibleOrders],
+                  ["Ordered units", statsData.analytics.orderedUnits],
+                  ["Active listings", statsData.inventory?.activeProducts ?? 0],
+                  ["Low stock listings", statsData.inventory?.lowStockProducts ?? 0],
+                ].map(([label, value]) => (
+                  <article
+                    key={label}
+                    className="rounded-xl bg-shop-canvas p-4"
+                  >
+                    <p className="text-xs font-medium text-slate-500">{label}</p>
+                    <AnimatedStat
+                      className="mt-1 text-xl font-extrabold text-slate-900"
+                      value={value}
+                    />
+                  </article>
+                ))}
+              </div>
+              <div className="mt-5">
+                <SalesChart dailySales={statsData.analytics.dailySales} />
+              </div>
+              <p className="mt-3 text-xs text-slate-500">
+                Report dates use UTC. Order value is not payment settlement or profit. Inventory totals cover active listings.
+                {statsData.inventory
+                  ? ` ${statsData.inventory.unitsAvailable.toLocaleString("en-IN")} active units are listed; low stock is ${statsData.inventory.lowStockThreshold} or fewer.`
+                  : ""}
+              </p>
+            </>
+          )}
+        </section>
 
         <section className="mt-8 rounded-2xl border border-shop-line bg-white p-6 shadow-sm">
           <h2 className="text-xl font-bold text-slate-900">

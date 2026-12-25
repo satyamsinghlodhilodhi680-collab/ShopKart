@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "ShopKart",
+  "short_name": "ShopKart",
+  "description": "Discover products from the ShopKart marketplace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8fa",
+  "theme_color": "#14283f",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "/shopkart-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

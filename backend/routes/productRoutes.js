@@ -11,6 +11,7 @@ const {
    deleteProduct,
      getAllActiveProducts,
      getRelatedProducts,
+     getRecentlyViewedProducts,
   getActiveProductById,
   getActiveProductCategories,
   compareActiveProducts,
@@ -37,6 +38,7 @@ router.post(
 );
 router.get("/categories", getActiveProductCategories);
 router.get("/all", getAllActiveProducts);
+router.get("/recently-viewed", getRecentlyViewedProducts);
 router.get("/related/:id", getRelatedProducts);
 router.get("/:id/reviews", optionalAuthMiddleware, getProductReviews);
 router.post(

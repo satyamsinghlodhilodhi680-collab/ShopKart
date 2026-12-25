@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import api from "../../api/axios";
 import { useWishlist } from "../../hooks/useWishlist.js";
+import { recordRecentlyViewedProduct } from "../../utils/recentlyViewed.js";
 
 export default function ProductDetails() {
   const { id } = useParams();
@@ -81,6 +82,7 @@ export default function ProductDetails() {
           setProduct(null);
         } else {
           setProduct(foundProduct);
+          recordRecentlyViewedProduct(foundProduct._id);
           setQuantity(1);
         }
       } catch (err) {

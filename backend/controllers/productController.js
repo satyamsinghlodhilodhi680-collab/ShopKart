@@ -424,6 +424,7 @@ const getAllActiveProducts = async (req, res, next) => {
       newest: { createdAt: -1 },
       "price-asc": { price: 1, createdAt: -1 },
       "price-desc": { price: -1, createdAt: -1 },
+      rating: { averageRating: -1, numReviews: -1, createdAt: -1 },
     };
     const sort = params.sort || "newest";
 
@@ -455,8 +456,20 @@ const getAllActiveProducts = async (req, res, next) => {
       const pipeline = [
         {
           $match: {
-            orderStatus: { $nin: ["pending_payment", "cancelled"] },
-            paymentStatus: { $ne: "failed" },
+            orderStatus: {
+              $nin: [
+                "awaiting_payment",
+                "payment_verification_pending",
+                "payment_issue",
+                "expired",
+                "pending_payment",
+                "cancelled",
+              ],
+            },
+            $or: [
+              { paymentMethod: "cod", paymentStatus: { $ne: "failed" } },
+              { paymentStatus: "paid" },
+            ],
           },
         },
         { $unwind: "$items" },
@@ -680,6 +693,54 @@ const getActiveProductById = async (req, res, next) => {
   }
 };
 
+const getRecentlyViewedProducts = async (req, res, next) => {
+  try {
+    const rawIds = req.query.ids;
+    if (rawIds === undefined || rawIds === "") {
+      return res.status(200).json({ success: true, products: [] });
+    }
+
+    if (typeof rawIds !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Provide up to eight product IDs.",
+      });
+    }
+
+    const productIds = rawIds.split(",").map((id) => id.trim());
+    if (
+      productIds.length > 8 ||
+      productIds.some(
+        (id) => !/^[a-f\d]{24}$/i.test(id) || !mongoose.isValidObjectId(id)
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Provide up to eight valid product IDs.",
+      });
+    }
+
+    const products = await Product.find({
+      _id: { $in: productIds },
+      isActive: true,
+    }).select(
+      "_id name brand price category image stock averageRating numReviews createdAt"
+    );
+    const productsById = new Map(
+      products.map((product) => [String(product._id).toLowerCase(), product])
+    );
+
+    return res.status(200).json({
+      success: true,
+      products: productIds
+        .map((id) => productsById.get(id.toLowerCase()))
+        .filter(Boolean),
+    });
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const getActiveProductCategories = async (req, res, next) => {
   try {
     const categories = await Product.distinct("category", { isActive: true });
@@ -863,6 +924,7 @@ module.exports = {
   deleteProduct,
   getAllActiveProducts,
   getRelatedProducts,
+  getRecentlyViewedProducts,
   getActiveProductById,
   getActiveProductCategories,
   compareActiveProducts,

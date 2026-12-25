@@ -20,6 +20,10 @@ npm run dev
 
 The frontend defaults to `http://localhost:3000/api`; set `VITE_API_BASE_URL` when the backend uses another URL. Keep credentials in the backend environment only.
 
+### Installable app and offline behavior
+
+Production builds include the ShopKart web app manifest, app icon, service worker, and a static offline page. Service-worker registration is limited to production builds and requires HTTPS (or localhost). The worker caches only same-origin built frontend assets and the offline/icon files; it bypasses all `/api` requests and does not cache account, seller, admin, cart, checkout, or payment data. Browsing, cart changes, and checkout still require a network connection. No push-notification keys or new environment variables are required; web push is not configured.
+
 ## Authentication and role assignment
 
 Email/password authentication remains on the existing backend. Email/password registration creates customer accounts only; login continues to use the database user and existing JWT HttpOnly-cookie session.
@@ -73,14 +77,22 @@ The customer catalog reads real active products from MongoDB. Search is a deboun
 | `minPrice`, `maxPrice` | Inclusive non-negative bounds |
 | `minRating`, `maxRating` | Inclusive average-rating bounds from 0 to 5 |
 | `inStock` | `true` for positive stock; `false` for zero stock |
-| `sort` | `newest`, `price-asc`, `price-desc`, or `popular` |
+| `sort` | `newest`, `price-asc`, `price-desc`, `rating`, or `popular` |
 | `page`, `limit` | Positive integers; defaults are page 1 and 24 products; limit is capped at 100 |
 
 Filters compose with search, sorting, and pagination. The response includes the filtered product count and pagination metadata. Popularity uses qualifying stored order quantities and clearly falls back to newest matches if no qualifying sales exist.
 
 `GET /api/products/categories` lists active catalog categories. `GET /api/products/related/:id` ranks up to eight similar, active, in-stock products using shared category and product text attributes, excluding the viewed product. The homepage recommendation section uses the live catalog's popularity ranking and limits results to in-stock products.
 
-The catalog's rating filter uses published customer-review aggregates. Products without published reviews have a zero rating and are shown as unrated.
+`GET /api/products/recently-viewed?ids=<comma-separated-ids>` returns at most eight currently active products in the supplied order. The browser stores only product IDs locally and always reloads current public product details from the API.
+
+The catalog's rating filter and `rating` sort use published customer-review aggregates. Products without published reviews have a zero rating and are shown as unrated. Popularity excludes unpaid online orders and cancelled order lines.
+
+## Seller and admin analytics
+
+The existing `GET /api/seller/copilot` endpoint accepts optional `from` and `to` dates in `YYYY-MM-DD` format (inclusive UTC dates, maximum 366 days). Its range report and CSV export use only the authenticated seller's order lines; cancelled lines and unpaid/failed online orders are excluded. COD placed order value is not payment settlement or profit. The route remains restricted to approved sellers.
+
+The admin-only `GET /api/admin/stats` endpoint accepts the same date range and provides platform daily order-line totals plus active inventory and low-stock counts. `stats.totalOrders` counts all order records across all time; `stats.eligibleOrders` counts eligible orders within the selected report range. Admin dashboard exports contain aggregate daily totals only, not customer information. Revenue/value metrics are based on real order records and are not represented as profit or payment settlement.
 
 ## Product reviews and ratings
 
@@ -111,8 +123,12 @@ Review submissions accept an integer `rating` from 1 to 5, an optional title, an
 - `frontend/src/pages/admin/Reviews.jsx` — admin review moderation and audit history.
 - `frontend/src/components/ProductSearchBox.jsx` — debounced autocomplete, clear action, and suggestion states.
 - `frontend/src/pages/customer/Products.jsx` — catalog filters, sorting, pagination, and responsive search results.
-- `frontend/src/pages/customer/Home.jsx` — live catalog-based homepage recommendations.
+- `frontend/src/pages/customer/Home.jsx` — live catalog-based homepage recommendations and manual featured-product slider.
 - `frontend/src/pages/customer/ProductDetails.jsx` — related-product presentation.
+- `frontend/src/components/RecentlyViewedProducts.jsx` and `frontend/src/utils/recentlyViewed.js` — local ID history rendered from active API products.
+- `frontend/src/components/SalesChart.jsx` — responsive SVG daily sales visualization.
+- `frontend/public/manifest.webmanifest`, `frontend/public/sw.js`, and `frontend/public/offline.html` — PWA shell, safe asset caching, and offline fallback.
+- `backend/utils/dateRange.js` — validated inclusive UTC report date ranges.
 - `PROJECT_PROGRESS.md` — implementation and verification record.
 
 ### Review feature files
