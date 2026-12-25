@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   Heart,
   ShoppingBag,
@@ -34,27 +36,55 @@ export default function ProductCard({
   isCompared = false,
   onSpeakProduct,
 }) {
+  const cardRef = useRef(null);
   const [imageFailed, setImageFailed] = useState(false);
-  if (!product) return null;
 
-  const productId = product._id || product.id;
-  const name = product.name || product.title || "Untitled product";
-  const price = Number(product.price || 0);
-  const originalPrice = Number(product.originalPrice ?? product.compareAtPrice);
+  const productId = product?._id || product?.id;
+  const name = product?.name || product?.title || "Untitled product";
+  const price = Number(product?.price || 0);
+  const originalPrice = Number(product?.originalPrice ?? product?.compareAtPrice);
   const hasOriginalPrice =
     Number.isFinite(originalPrice) && originalPrice > price && price >= 0;
   const discount = hasOriginalPrice
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
-  const image = product.image || product.images?.[0] || "";
-  const category = product.category?.name || product.category || "General";
-  const rating = Number(product.averageRating || 0);
-  const reviewCount = Number(product.numReviews || 0);
-  const stock = Number(product.stock || 0);
+  const image = product?.image || product?.images?.[0] || "";
+  const category = product?.category?.name || product?.category || "General";
+  const rating = Number(product?.averageRating || 0);
+  const reviewCount = Number(product?.numReviews || 0);
+  const stock = Number(product?.stock || 0);
   const inStock = stock > 0;
 
+  const { contextSafe } = useGSAP({ scope: cardRef });
+
+  const handlePointerEnter = (event) => {
+    const card = event.currentTarget;
+    contextSafe(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.to(card, { y: -4, duration: 0.2, ease: "power2.out", overwrite: "auto" });
+    })();
+  };
+  const handlePointerLeave = (event) => {
+    const card = event.currentTarget;
+    contextSafe(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.set(card, { y: 0 });
+        return;
+      }
+      gsap.to(card, { y: 0, duration: 0.24, ease: "power2.out", overwrite: "auto" });
+    })();
+  };
+
+  if (!product) return null;
+
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-shop-line bg-white shadow-[0_6px_24px_rgba(20,40,63,0.04)] transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-[0_18px_40px_rgba(20,40,63,0.12)]">
+    <article
+      ref={cardRef}
+      data-gsap-item
+      onMouseEnter={handlePointerEnter}
+      onMouseLeave={handlePointerLeave}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-shop-line bg-white shadow-[0_6px_24px_rgba(20,40,63,0.04)] transition-shadow duration-300 hover:border-slate-300 hover:shadow-[0_18px_40px_rgba(20,40,63,0.12)]"
+    >
       <div className="relative aspect-[4/3] overflow-hidden bg-[#f7f8fa]">
         <Link
           to={`/products/${productId}`}

@@ -360,6 +360,7 @@ export default function Payments() {
                 {payments.map((payment) => (
                   <button
                     key={payment._id}
+                    data-gsap-item
                     type="button"
                     onClick={() => openPayment(payment._id)}
                     className={`w-full rounded-xl border p-4 text-left transition hover:border-shop-orange ${
@@ -428,7 +429,7 @@ export default function Payments() {
                 Select a submission to review its order and audit history.
               </p>
             ) : (
-              <div className="mt-4 space-y-4">
+              <div data-gsap-item className="mt-4 space-y-4">
                 <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-slate-500 dark:text-slate-400">

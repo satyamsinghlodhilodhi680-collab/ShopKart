@@ -182,6 +182,7 @@ export default function Orders() {
             {orders.map((order) => (
               <article
                 key={order._id}
+                data-gsap-item
                 className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-800/50">

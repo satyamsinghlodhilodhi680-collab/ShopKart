@@ -263,7 +263,7 @@ export default function Checkout() {
         <form onSubmit={handleSubmit}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
             <div className="space-y-6 lg:col-span-2">
-              <section className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
+              <section data-gsap-item className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
                 <div className="mb-6 flex items-center gap-3">
                   <div className="rounded-xl bg-orange-50 p-3 text-shop-orange dark:bg-indigo-950 dark:text-indigo-300">
                     <MapPin size={22} />
@@ -430,7 +430,7 @@ export default function Checkout() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
+              <section data-gsap-item className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
                 <div className="mb-6 flex items-center gap-3">
                   <div className="rounded-xl bg-emerald-100 p-3 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
                     <CreditCard size={22} />
@@ -498,7 +498,7 @@ export default function Checkout() {
               </section>
             </div>
 
-            <aside className="h-fit rounded-2xl border border-shop-line bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+            <aside data-gsap-item className="h-fit rounded-2xl border border-shop-line bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6">
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
                 Order Summary
               </h2>

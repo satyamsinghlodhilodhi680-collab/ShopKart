@@ -1,5 +1,8 @@
 ﻿
 import { Link } from "react-router-dom";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import { useCart } from "../../hooks/useCart";
 import {
   ShoppingBag,
@@ -14,6 +17,8 @@ import {
 
 
 export default function Cart() {
+  const pageRef = useRef(null);
+  const itemRefs = useRef(new Map());
   const {
     cart,
     updateQuantity,
@@ -22,10 +27,33 @@ export default function Cart() {
     subtotal,
   } = useCart();
 
-  
+  const { contextSafe } = useGSAP({ scope: pageRef });
+  const animateQuantity = (id) => {
+    contextSafe(() => {
+      const quantity = itemRefs.current.get(id)?.querySelector("[data-cart-quantity]");
+      if (!quantity || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      gsap.fromTo(quantity, { scale: 0.88 }, { scale: 1, duration: 0.24, ease: "power2.out", overwrite: "auto" });
+    })();
+  };
+  const removeWithAnimation = (id) => {
+    contextSafe(() => {
+      const item = itemRefs.current.get(id);
+      if (!item || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        removeItem(id);
+        return;
+      }
+      gsap.to(item, {
+        autoAlpha: 0,
+        y: -8,
+        duration: 0.18,
+        ease: "power2.in",
+        onComplete: () => removeItem(id),
+      });
+    })();
+  };
 
   return (
-    <main className="min-h-screen bg-shop-canvas">
+    <main ref={pageRef} className="min-h-screen bg-shop-canvas">
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <div className="mb-8">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-shop-orange">
@@ -69,6 +97,11 @@ export default function Cart() {
               {cart.map((item) => (
                 <article
                   key={item.id}
+                  ref={(element) => {
+                    if (element) itemRefs.current.set(item.id, element);
+                    else itemRefs.current.delete(item.id);
+                  }}
+                  data-gsap-item
                   className="flex flex-col gap-5 rounded-2xl border border-shop-line bg-white p-5 shadow-sm sm:flex-row sm:items-center"
                 >
                   <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
@@ -104,7 +137,10 @@ export default function Cart() {
                     <div className="flex items-center rounded-xl border border-slate-200">
                       <button
                         type="button"
-                        onClick={() => updateQuantity(item.id, -1)}
+                        onClick={() => {
+                          updateQuantity(item.id, -1);
+                          animateQuantity(item.id);
+                        }}
                         disabled={Number(item.quantity || 1) <= 1}
                         aria-label="Decrease quantity"
                         className="p-2.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
@@ -112,13 +148,16 @@ export default function Cart() {
                         <Minus className="h-4 w-4" />
                       </button>
 
-                      <span className="min-w-9 text-center font-bold">
+                      <span data-cart-quantity className="min-w-9 text-center font-bold">
                         {Number(item.quantity || 1)}
                       </span>
 
                       <button
                         type="button"
-                        onClick={() => updateQuantity(item.id, 1)}
+                        onClick={() => {
+                          updateQuantity(item.id, 1);
+                          animateQuantity(item.id);
+                        }}
                         disabled={Number(item.quantity || 1) >= 10}
                         aria-label="Increase quantity"
                         className="p-2.5 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
@@ -129,7 +168,7 @@ export default function Cart() {
 
                     <button
                       type="button"
-                      onClick={() => removeItem(item.id)}
+                      onClick={() => removeWithAnimation(item.id)}
                       className="inline-flex items-center gap-1 rounded-lg px-2 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50"
                     >
                       <Trash2 className="h-4 w-4" />

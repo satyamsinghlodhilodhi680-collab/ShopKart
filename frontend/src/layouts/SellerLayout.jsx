@@ -1,7 +1,9 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { LayoutDashboard, Package, ShoppingBag, UserRound } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAuth } from "../hooks/useAuth.js";
+import GsapRoute from "../components/GsapRoute.jsx";
+import useGsapSidebar from "../hooks/useGsapSidebar.js";
 
 const links = [
   { to: "/seller/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -15,6 +17,8 @@ export default function SellerLayout() {
   const { logout } = useAuth();
   const [logoutError, setLogoutError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const sidebarRef = useRef(null);
+  useGsapSidebar(sidebarRef);
 
   async function handleLogout() {
     setLogoutError("");
@@ -33,7 +37,7 @@ export default function SellerLayout() {
 
   return (
     <div className="min-h-screen bg-shop-canvas lg:flex">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-shop-line bg-white p-5 lg:flex">
+      <aside ref={sidebarRef} className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-shop-line bg-white p-5 lg:flex">
         <Link to="/seller/dashboard" className="mb-8 block">
           <p className="text-xl font-extrabold tracking-tight text-shop-navy">
             ShopKart <span className="text-shop-orange">Seller</span>
@@ -118,7 +122,9 @@ export default function SellerLayout() {
             {logoutError}
           </p>
         )}
-        <Outlet />
+        <GsapRoute>
+          <Outlet />
+        </GsapRoute>
       </div>
     </div>
   );

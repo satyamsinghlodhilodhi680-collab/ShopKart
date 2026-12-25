@@ -4,6 +4,7 @@ import Navbar from "../components/Navbar.jsx";
 import Footer from "../components/Footer.jsx";
 import AiShoppingAssistant from "../components/AiShoppingAssistant.jsx";
 import { useAuth } from "../hooks/useAuth.js";
+import GsapRoute from "../components/GsapRoute.jsx";
 
 export default function MainLayout() {
   const { user } = useAuth();
@@ -13,7 +14,9 @@ export default function MainLayout() {
       <Navbar />
 
       <main className="flex-1">
-        <Outlet />
+        <GsapRoute>
+          <Outlet />
+        </GsapRoute>
       </main>
 
       {user?.role === "customer" && <AiShoppingAssistant />}

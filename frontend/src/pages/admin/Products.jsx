@@ -100,7 +100,7 @@ export default function Products() {
 
                 <tbody className="divide-y divide-slate-100">
                   {filteredProducts.map((product) => (
-                    <tr key={product._id} className="hover:bg-slate-50">
+                    <tr data-gsap-item key={product._id} className="hover:bg-slate-50">
                       <td className="px-6 py-4 font-medium text-slate-900">
                         {product.name || "—"}
                       </td>

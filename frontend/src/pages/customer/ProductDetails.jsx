@@ -319,7 +319,7 @@ export default function ProductDetails() {
         </Link>
 
         <div className="mt-6 grid gap-8 rounded-[1.75rem] border border-shop-line bg-white p-4 shadow-[0_12px_36px_rgba(20,40,63,0.06)] sm:p-6 md:grid-cols-2 md:gap-10 lg:p-8">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#f7f8fa] md:sticky md:top-36">
+          <div data-gsap-item className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#f7f8fa] md:sticky md:top-36">
             {product.image ? (
               <img
                 src={product.image}
@@ -332,7 +332,7 @@ export default function ProductDetails() {
             )}
           </div>
 
-          <div className="flex flex-col py-2">
+          <div data-gsap-item className="flex flex-col py-2">
             <span className="w-fit rounded-full bg-orange-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-orange-800">
               {category}
             </span>

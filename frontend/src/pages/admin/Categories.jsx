@@ -72,7 +72,7 @@ export default function Categories() {
           ) : categories.length ? (
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {categories.map((category) => (
-                <li key={category} className="flex items-center gap-3 rounded-xl border border-shop-line p-4">
+                <li data-gsap-item key={category} className="flex items-center gap-3 rounded-xl border border-shop-line p-4">
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-orange-50 text-shop-orange">
                     <Tags className="h-5 w-5" />
                   </span>

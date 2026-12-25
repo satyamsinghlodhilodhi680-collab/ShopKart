@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   BarChart3,
@@ -11,6 +11,8 @@ import {
   Users,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth.js";
+import GsapRoute from "../components/GsapRoute.jsx";
+import useGsapSidebar from "../hooks/useGsapSidebar.js";
 
 const links = [
   { to: "/admin/dashboard", label: "Dashboard", icon: BarChart3 },
@@ -28,6 +30,8 @@ export default function AdminLayout() {
   const { logout } = useAuth();
   const [logoutError, setLogoutError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
+  const sidebarRef = useRef(null);
+  useGsapSidebar(sidebarRef);
 
   async function handleLogout() {
     setLogoutError("");
@@ -46,7 +50,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-shop-canvas lg:flex">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-shop-navy p-5 text-white lg:flex">
+      <aside ref={sidebarRef} className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-shop-navy p-5 text-white lg:flex">
         <Link to="/admin/dashboard" className="mb-8 block">
           <p className="text-xl font-extrabold tracking-tight">
             ShopKart <span className="text-shop-orange">Admin</span>
@@ -120,7 +124,9 @@ export default function AdminLayout() {
             {logoutError}
           </p>
         )}
-        <Outlet />
+        <GsapRoute>
+          <Outlet />
+        </GsapRoute>
       </div>
     </div>
   );

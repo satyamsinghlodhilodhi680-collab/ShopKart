@@ -47,6 +47,7 @@ import AdminOrders from "./pages/admin/Orders.jsx";
 import Categories from "./pages/admin/Categories.jsx";
 import AdminReviews from "./pages/admin/Reviews.jsx";
 import AdminPayments from "./pages/admin/Payments.jsx";
+import GsapRoute from "./components/GsapRoute.jsx";
 
 export default function App() {
   return (
@@ -73,10 +74,10 @@ export default function App() {
           </Route>
 
           {/* Public authentication routes */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password/:token" element={<ResetPassword />} />
+          <Route path="/login" element={<GsapRoute><Login /></GsapRoute>} />
+          <Route path="/register" element={<GsapRoute><Register /></GsapRoute>} />
+          <Route path="/forgot-password" element={<GsapRoute><ForgotPassword /></GsapRoute>} />
+          <Route path="/reset-password/:token" element={<GsapRoute><ResetPassword /></GsapRoute>} />
 
         {/* Seller routes */}
 <Route element={<RoleRoute allowedRoles={["seller"]} />}>
@@ -90,11 +91,11 @@ export default function App() {
   </Route>
 </Route>
 
-<Route path="/seller/register" element={<SellerRegister />} />
+<Route path="/seller/register" element={<GsapRoute><SellerRegister /></GsapRoute>} />
 
 
 {/* Admin routes */}
-<Route path="/admin/login" element={<AdminLogin />} />
+<Route path="/admin/login" element={<GsapRoute><AdminLogin /></GsapRoute>} />
 
 <Route element={<RoleRoute allowedRoles={["admin"]} />}>
   <Route element={<AdminLayout />}>

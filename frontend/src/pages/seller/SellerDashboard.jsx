@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import api from "../../api/axios";
+import AnimatedStat from "../../components/AnimatedStat.jsx";
 
 function formatCurrency(value) {
   return `₹${Number(value || 0).toLocaleString("en-IN")}`;
@@ -166,9 +167,12 @@ export default function SellerDashboard() {
             ["Placed order value · last 30 days", formatCurrency(current.placedOrderValue)],
             ["Previous 30-day placed order value", formatCurrency(previous.placedOrderValue)],
           ].map(([label, value]) => (
-            <article key={label} className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm">
+            <article data-gsap-item key={label} className="rounded-2xl border border-shop-line bg-white p-5 shadow-sm">
               <p className="text-sm font-medium text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-extrabold text-slate-900">{value}</p>
+              <AnimatedStat
+                className="mt-2 text-2xl font-extrabold text-slate-900"
+                value={value}
+              />
             </article>
           ))}
         </section>
@@ -192,7 +196,7 @@ export default function SellerDashboard() {
             ) : (
               <ul className="mt-4 divide-y divide-amber-200">
                 {analytics.lowStockProducts.map((product) => (
-                  <li key={product.productId} className="flex justify-between gap-3 py-3 text-sm">
+                  <li data-gsap-item key={product.productId} className="flex justify-between gap-3 py-3 text-sm">
                     <span className="font-semibold text-slate-900">{product.name}</span>
                     <span className="whitespace-nowrap text-amber-900">{product.stock} left</span>
                   </li>
@@ -228,7 +232,7 @@ export default function SellerDashboard() {
             {insights.length > 0 && (
               <ul className="mt-4 space-y-3">
                 {insights.map((item, index) => (
-                  <li key={`${item.text}-${index}`} className="rounded-xl bg-shop-canvas p-3">
+                  <li data-gsap-item key={`${item.text}-${index}`} className="rounded-xl bg-shop-canvas p-3">
                     <p className="font-semibold text-slate-900">{item.text}</p>
                     <p className="mt-1 text-xs text-slate-600">Evidence: {item.evidence}</p>
                   </li>
@@ -265,7 +269,7 @@ export default function SellerDashboard() {
             {analytics.products.length === 0 ? (
               <p className="py-6 text-sm text-slate-600">No products found for this seller account.</p>
             ) : analytics.products.map((product) => (
-              <article key={product.productId} className="py-4">
+              <article data-gsap-item key={product.productId} className="py-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <h3 className="font-bold text-slate-900">{product.name}</h3>

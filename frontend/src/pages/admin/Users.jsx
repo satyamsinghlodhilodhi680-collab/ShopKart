@@ -113,7 +113,7 @@ export default function Users() {
 
                 <tbody className="divide-y divide-slate-100">
                   {filteredUsers.map((user) => (
-                    <tr key={user._id} className="hover:bg-slate-50">
+                    <tr data-gsap-item key={user._id} className="hover:bg-slate-50">
                       <td className="px-6 py-4 font-medium text-slate-900">
                         {user.name || "—"}
                       </td>

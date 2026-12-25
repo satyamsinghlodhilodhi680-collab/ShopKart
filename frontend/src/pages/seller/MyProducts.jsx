@@ -251,6 +251,7 @@ export default function MyProducts() {
             {visibleProducts.map((product) => (
               <article
                 key={product._id}
+                data-gsap-item
                 className="overflow-hidden rounded-2xl border border-shop-line bg-white shadow-sm"
               >
                 <div className="relative flex h-48 items-center justify-center bg-slate-100">

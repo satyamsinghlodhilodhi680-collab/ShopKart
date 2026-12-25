@@ -92,6 +92,7 @@ export default function Sellers() {
               {applications.map((application) => (
                 <div
                   key={application._id}
+                  data-gsap-item
                   className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div>
@@ -180,6 +181,7 @@ export default function Sellers() {
                   {filteredSellers.map((seller) => (
                     <tr
                       key={seller._id}
+                      data-gsap-item
                       className="transition hover:bg-slate-50"
                     >
                       <td className="px-6 py-4 font-medium text-slate-900">

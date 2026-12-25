@@ -139,6 +139,7 @@ export default function AdminReviews() {
           {reviews.map((review) => (
             <article
               key={review._id}
+              data-gsap-item
               className="rounded-2xl border border-shop-line bg-white p-4 shadow-sm sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-4">

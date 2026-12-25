@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../../api/axios";
 import { Boxes, ListOrdered, Store, UsersRound } from "lucide-react";
+import AnimatedStat from "../../components/AnimatedStat.jsx";
 
 const stats = [
   {
@@ -99,6 +100,7 @@ export default function AdminDashboard() {
             return (
               <Link
                 key={stat.key}
+                data-gsap-item
                 to={stat.link}
                 className="rounded-2xl border border-shop-line bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
@@ -112,9 +114,10 @@ export default function AdminDashboard() {
                   {stat.title}
                 </h3>
 
-                <p className="mt-2 text-2xl font-extrabold text-slate-900">
-                  {statsData[stat.key] ?? "—"}
-                </p>
+                <AnimatedStat
+                  className="mt-2 text-2xl font-extrabold text-slate-900"
+                  value={statsData[stat.key] ?? "—"}
+                />
 
                 <p className="mt-1 text-sm text-slate-500">{stat.value}</p>
 

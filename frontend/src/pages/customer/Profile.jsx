@@ -357,6 +357,7 @@ export default function Profile() {
                 {account.addresses.map((address) => (
                   <li
                     key={address._id}
+                    data-gsap-item
                     className="rounded-xl border border-shop-line p-4"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -569,6 +570,7 @@ export default function Profile() {
                 {trackedProducts.map((entry) => (
                   <li
                     key={entry.product._id}
+                    data-gsap-item
                     className="flex flex-wrap items-center justify-between gap-4 py-4"
                   >
                     <div className="min-w-0">

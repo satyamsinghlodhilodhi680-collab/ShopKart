@@ -109,7 +109,7 @@ export default function Home() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative isolate bg-shop-navy text-white">
+      <section data-gsap-hero className="relative isolate bg-shop-navy text-white">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -right-36 -top-40 h-[30rem] w-[30rem] rounded-full border border-white/10" />
           <div className="absolute -right-12 -top-16 h-[22rem] w-[22rem] rounded-full border border-white/10" />
@@ -122,14 +122,14 @@ export default function Home() {
               <span className="h-1.5 w-1.5 rounded-full bg-shop-orange" />
               The ShopKart marketplace
             </p>
-            <h1 className="mt-6 max-w-xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 data-gsap-hero-item className="mt-6 max-w-xl text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
               Find good things.
               <span className="mt-2 block text-shop-orange">Make them yours.</span>
             </h1>
-            <p className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
+            <p data-gsap-hero-item className="mt-5 max-w-lg text-base leading-7 text-slate-300 sm:text-lg">
               Explore the live ShopKart catalog, compare your options, and find products that fit your everyday.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div data-gsap-hero-item className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/products"
                 className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-shop-orange px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-orange-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -144,7 +144,7 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="mt-10 max-w-xl">
+            <div data-gsap-hero-item className="mt-10 max-w-xl">
               <ProductSearchBox
                 value={search}
                 onChange={setSearch}
@@ -156,7 +156,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[34rem]">
+          <div data-gsap-hero-image className="relative mx-auto w-full max-w-[34rem]">
             <div className="absolute inset-8 rounded-[2rem] bg-shop-orange/20 blur-3xl" />
             <div className="relative overflow-hidden rounded-[2rem] border border-white/15 bg-white/5 p-3 shadow-2xl backdrop-blur-sm">
               <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-slate-100 to-slate-300">
@@ -192,7 +192,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="categories-heading">
+      <section data-gsap-reveal className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="categories-heading">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-shop-orange">Browse the catalog</p>
@@ -217,6 +217,7 @@ export default function Home() {
                 <Link
                   key={category}
                   to={`/products?category=${encodeURIComponent(category)}`}
+                  data-gsap-item
                   className="group rounded-2xl border border-shop-line bg-white p-4 text-center transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-lg sm:p-5"
                 >
                   <span className={`mx-auto flex h-14 w-14 items-center justify-center rounded-2xl ${style.tone} transition group-hover:scale-105`}>
@@ -235,7 +236,7 @@ export default function Home() {
         )}
       </section>
 
-      <section className="border-y border-shop-line bg-white">
+      <section data-gsap-reveal className="border-y border-shop-line bg-white">
         <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -276,7 +277,7 @@ export default function Home() {
       </section>
 
       {!loading && popularProducts.length > 0 && (
-        <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="popular-heading">
+        <section data-gsap-reveal className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8" aria-labelledby="popular-heading">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-shop-orange">{popularityAvailable ? "Based on ShopKart order data" : "Live catalog picks"}</p>
@@ -304,7 +305,7 @@ export default function Home() {
       )}
 
       <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-[2rem] bg-[#edf1f5]">
+        <div data-gsap-reveal className="overflow-hidden rounded-[2rem] bg-[#edf1f5]">
           <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[1fr_auto] md:items-center lg:p-12">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-shop-orange">Made for everyday discovery</p>

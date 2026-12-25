@@ -127,7 +127,7 @@ export default function SellerOrders() {
         ) : (
           <div className="space-y-5">
             {orders.map((order) => (
-              <article key={order._id} className="overflow-hidden rounded-2xl border border-shop-line bg-white shadow-sm">
+              <article data-gsap-item key={order._id} className="overflow-hidden rounded-2xl border border-shop-line bg-white shadow-sm">
                 <header className="flex flex-wrap items-center justify-between gap-3 border-b border-shop-line bg-white p-5">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Order</p>
